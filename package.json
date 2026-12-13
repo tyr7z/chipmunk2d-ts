@@ -1,0 +1,27 @@
+{
+  "name": "chipmunk2d-ts",
+  "version": "7.0.3",
+  "description": "TypeScript port of the Chipmunk2D rigid body physics library",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "tsc -p tsconfig.test.json && node --test \"build/test/**/*.test.js\""
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^7.0.2"
+  }
+}
