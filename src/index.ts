@@ -39,6 +39,7 @@ export * from './constraints/gearJoint.js';
 export * from './constraints/simpleMotor.js';
 
 export { Space } from './space.js';
+export { HastySpace } from './hastySpace.js';
 export type {
 	PostStepFunc, SpaceBBQueryFunc, SpacePointQueryFunc, SpaceSegmentQueryFunc, SpaceShapeQueryFunc,
 } from './space.js';

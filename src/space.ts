@@ -253,9 +253,10 @@ export class Space {
 	setGravity(gravity: Vect): void {
 		this.gravity = gravity;
 
-		// Wake up all of the bodies since the gravity changed.
+		// Wake up all of the bodies since the gravity changed. Activating a component removes it
+		// from the list by swapping in the last entry, so walk the list from the end.
 		const components = this.sleepingComponents;
-		for (let i = 0; i < components.length; i++) {
+		for (let i = components.length - 1; i >= 0; i--) {
 			components[i].activate();
 		}
 	}
@@ -1006,16 +1007,7 @@ export class Space {
 				constraints[i].applyCachedImpulse(dtCoef);
 			}
 
-			// Run the impulse solver.
-			for (let i = 0; i < this.iterations; i++) {
-				for (let j = 0; j < arbiters.length; j++) {
-					arbiters[j].applyImpulse();
-				}
-
-				for (let j = 0; j < constraints.length; j++) {
-					constraints[j].applyImpulse(dt);
-				}
-			}
+			this.solveImpulses(dt);
 
 			// Run the constraint post-solve callbacks.
 			for (let i = 0; i < constraints.length; i++) {
@@ -1034,6 +1026,22 @@ export class Space {
 			}
 		}
 		this.unlock(true);
+	}
+
+	/** Runs the impulse solver over this step's arbiters and constraints. */
+	protected solveImpulses(dt: number): void {
+		const arbiters = this.arbiters;
+		const constraints = this.constraints;
+
+		for (let i = 0; i < this.iterations; i++) {
+			for (let j = 0; j < arbiters.length; j++) {
+				arbiters[j].applyImpulse();
+			}
+
+			for (let j = 0; j < constraints.length; j++) {
+				constraints[j].applyImpulse(dt);
+			}
+		}
 	}
 
 	/** Query the space at a point and call func for each shape within maxDistance of it. */

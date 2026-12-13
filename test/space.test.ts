@@ -189,6 +189,18 @@ describe('sleeping', () => {
 		assert.equal(body.isSleeping(), false);
 	});
 
+	test('setGravity() wakes every separate sleeping group', () => {
+		const { space } = makeSpace();
+		space.setSleepTimeThreshold(0.5);
+		const bodies = [-300, -100, 100, 300].map(x => addBall(space, x, 10.5).body);
+
+		steps(space, 120);
+		assert.deepEqual(bodies.map(body => body.isSleeping()), [true, true, true, true]);
+
+		space.setGravity(v(0, -50));
+		assert.deepEqual(bodies.map(body => body.isSleeping()), [false, false, false, false]);
+	});
+
 	test('sleep() and sleepWithGroup() put bodies to sleep immediately', () => {
 		const space = new Space();
 		space.setSleepTimeThreshold(1);
@@ -216,6 +228,20 @@ describe('queries', () => {
 		const hit = space.segmentQueryFirst(v(0, 300), v(0, -10), 0, SHAPE_FILTER_ALL);
 		assert.ok(hit);
 		assert.ok(Math.abs(hit.point.y - 110) < 1e-9);
+	});
+
+	test('a segment query starting inside a shape hits at its start point', () => {
+		const { space } = makeSpace();
+		const { shape } = addBall(space, 0, 100);
+
+		const hit = shape.segmentQuery(v(2, 101), v(50, 101), 0);
+		assert.ok(hit);
+		assert.equal(hit.alpha, 0);
+		assert.deepEqual(hit.point, v(2, 101));
+
+		const first = space.segmentQueryFirst(v(2, 101), v(50, 101), 0, SHAPE_FILTER_ALL);
+		assert.equal(first?.shape, shape);
+		assert.deepEqual(first?.point, v(2, 101));
 	});
 
 	// reindexStatic() only refreshes the static tree; like the C library it doesn't pair a moved

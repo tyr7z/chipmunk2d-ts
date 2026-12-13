@@ -314,6 +314,7 @@ export abstract class Shape {
 		this.pointQueryImpl(a, nearest);
 		if (nearest.distance <= radius) {
 			info.shape = this;
+			info.point = a;
 			info.alpha = 0;
 			info.normal = vnormalize(vsub(a, nearest.point));
 		} else {
